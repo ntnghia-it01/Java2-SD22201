@@ -188,6 +188,27 @@ public class DocumentServices {
         
         return null;
     }
+    
+    public static boolean deleteDocument(int id){
+        try{
+            Connection conn = DatabaseConnection.getConnection();
+            
+            String sql = "DELETE FROM documents WHERE id=?";
+            
+            PreparedStatement statement = conn.prepareStatement(sql);
+            
+            statement.setInt(1, id);
+            
+            int rowUpdate = statement.executeUpdate();
+            
+            return rowUpdate != 0;
+            
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+        
+        return false;
+    }
 }
 
 //CREATE TABLE [dbo].[documents] (

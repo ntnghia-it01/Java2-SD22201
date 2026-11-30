@@ -5,6 +5,7 @@
 package com.poly.java2.components;
 
 import com.poly.java2.entities.Document;
+import com.poly.java2.services.DocumentCopyService;
 import com.poly.java2.services.DocumentServices;
 import java.util.List;
 import java.util.Scanner;
@@ -82,9 +83,60 @@ public class Menu {
                     }
                     break;
                 }
-                case 3:
+                case 3:{
                     System.out.println("Chức năng xóa tài liệu");
+                    System.out.println("Tìm tài liệu cần xoá");
+//                  Cho người dùng nhập vào id của tài liệu có kiểm tra theo quy ước
+                    int id = this.enterId();
+//                  Tìm tài liệu có trong db hay không??
+                    Document documentCheck = DocumentServices.findById(id);
+                    
+                    if(documentCheck == null){
+                        System.out.println("Tài liệu không tồn tại. Không thể xoá.");
+                        break;
+                    }
+                    
+//                  Đếm số tài liệu đã được copy ra
+                    int copyCount = DocumentCopyService.countByDocumentId(id);
+//                  Nếu không có bản copy nào => Xoá tài liệu
+//                    if(copyCount == 0){
+//                        boolean delete = DocumentServices.deleteDocument(id);
+//                        if(delete){
+//                            System.out.println("Xoá tài liệu thành công");
+//                        }else{
+//                            System.out.println("Xoá tài liệu thất bại");
+//                        }
+//                    }else{
+//                        boolean deleteCopy = DocumentCopyService.deleteByDocumentId(id);
+//                        if(deleteCopy){
+//                            boolean delete = DocumentServices.deleteDocument(id);
+//                            if(delete){
+//                                System.out.println("Xoá tài liệu thành công");
+//                            }else{
+//                                System.out.println("Xoá tài liệu thất bại");
+//                            }
+//                        }else{
+//                            System.out.println("Xoá tài liệu thất bại");
+//                        }
+//                    }
+                    boolean delete = false;
+                    if(copyCount == 0){
+                        delete = DocumentServices.deleteDocument(id);
+                    }else{
+                        boolean deleteCopy = DocumentCopyService.deleteByDocumentId(id);
+                        if(deleteCopy){
+                            delete = DocumentServices.deleteDocument(id);
+                        }
+                    }
+                    
+                    if(delete){
+                        System.out.println("Xoá tài liệu thành công");
+                    }else{
+                        System.out.println("Xoá tài liệu thất bại");
+                    }
+                    
                     break;
+                }
                 case 4:
                     System.out.println("Chức năng xem danh sách tài liệu");
                     this.showDocumentList(DocumentServices.getAll());
