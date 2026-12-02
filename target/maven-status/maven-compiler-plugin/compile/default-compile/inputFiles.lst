@@ -3,4 +3,6 @@
 /Users/trongnghia/NetBeansProjects/Java2Demo/src/main/java/com/poly/java2/config/DatabaseConnection.java
 /Users/trongnghia/NetBeansProjects/Java2Demo/src/main/java/com/poly/java2/entities/Document.java
 /Users/trongnghia/NetBeansProjects/Java2Demo/src/main/java/com/poly/java2/entities/DocumentCopy.java
+/Users/trongnghia/NetBeansProjects/Java2Demo/src/main/java/com/poly/java2/enums/DocumentCopyStatus.java
+/Users/trongnghia/NetBeansProjects/Java2Demo/src/main/java/com/poly/java2/services/DocumentCopyService.java
 /Users/trongnghia/NetBeansProjects/Java2Demo/src/main/java/com/poly/java2/services/DocumentServices.java

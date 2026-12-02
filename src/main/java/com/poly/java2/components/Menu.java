@@ -5,6 +5,8 @@
 package com.poly.java2.components;
 
 import com.poly.java2.entities.Document;
+import com.poly.java2.entities.DocumentCopy;
+import com.poly.java2.enums.DocumentCopyStatus;
 import com.poly.java2.services.DocumentCopyService;
 import com.poly.java2.services.DocumentServices;
 import java.util.List;
@@ -98,31 +100,18 @@ public class Menu {
                     
 //                  Đếm số tài liệu đã được copy ra
                     int copyCount = DocumentCopyService.countByDocumentId(id);
-//                  Nếu không có bản copy nào => Xoá tài liệu
-//                    if(copyCount == 0){
-//                        boolean delete = DocumentServices.deleteDocument(id);
-//                        if(delete){
-//                            System.out.println("Xoá tài liệu thành công");
-//                        }else{
-//                            System.out.println("Xoá tài liệu thất bại");
-//                        }
-//                    }else{
-//                        boolean deleteCopy = DocumentCopyService.deleteByDocumentId(id);
-//                        if(deleteCopy){
-//                            boolean delete = DocumentServices.deleteDocument(id);
-//                            if(delete){
-//                                System.out.println("Xoá tài liệu thành công");
-//                            }else{
-//                                System.out.println("Xoá tài liệu thất bại");
-//                            }
-//                        }else{
-//                            System.out.println("Xoá tài liệu thất bại");
-//                        }
-//                    }
+//                  
                     boolean delete = false;
                     if(copyCount == 0){
                         delete = DocumentServices.deleteDocument(id);
                     }else{
+                        System.out.println("Tài liệu có bản sao bạn có muốn xoá không?");
+                        System.out.print("Muốn xoá chọn: y.");
+                        
+                        String acceptDelete = scanner.nextLine();
+                        
+                        if(!acceptDelete.equals("y")) break;
+                        
                         boolean deleteCopy = DocumentCopyService.deleteByDocumentId(id);
                         if(deleteCopy){
                             delete = DocumentServices.deleteDocument(id);
@@ -141,9 +130,42 @@ public class Menu {
                     System.out.println("Chức năng xem danh sách tài liệu");
                     this.showDocumentList(DocumentServices.getAll());
                     break;
-                case 5:
+                case 5:{
                     System.out.println("Chức năng thêm bản sao");
+//                    Tìm tài liệu cần thêm bản sao
+//                    Cho user nhập vào id tài liệu
+//                    Tìm kiếm tài liệu có tồn tại không?
+//                    Nếu có thì thực hiện thêm bản sao với trạng thái mặc định là dùng tốt GOOD
+                    
+                    System.out.println("Tìm tài liệu cần thêm bản sao");
+//                    Cho người dùng nhập vào id của tài liệu có kiểm tra theo quy ước
+                    int id = this.enterId();
+//                    Kiểm tra tài liệu có tồn tại trong db hay không?
+                    Document documentCheck = DocumentServices.findById(id);
+                    
+                    if(documentCheck == null){
+                        System.out.println("Tài liệu không tồn tại. Không thể thêm bản sao.");
+                        break;
+                    }
+                    
+//                    Nếu tồn tại tài liệu => Thực hiện thêm bản sao với trạng thái GOOD
+//                    Thêm sẽ không cần id của đối tương
+                    DocumentCopy documentCopy = new DocumentCopy();                    
+                    documentCopy.setDocument(documentCheck);
+                    documentCopy.setStatus(DocumentCopyStatus.GOOD);
+                    
+                    boolean documentCopyInsert = DocumentCopyService
+                            .insertDocumentCopy(documentCopy);
+                    
+                    if(documentCopyInsert){
+                        System.out.printf("Thêm bản sao cho tài liệu \"%s\" thành công.\n",
+                                documentCheck.getTitle());
+                    }else{
+                        System.out.printf("Thêm bản sao cho tài liệu \"%s\" thất bại.\n",
+                                documentCheck.getTitle());
+                    }
                     break;
+                }
                 case 6:
                     System.out.println("Chức năng sửa trạng thái bản sao");
                     break;

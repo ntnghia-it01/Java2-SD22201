@@ -4,6 +4,8 @@
  */
 package com.poly.java2.entities;
 
+import com.poly.java2.enums.DocumentCopyStatus;
+
 /**
  *
  * @author trongnghia
@@ -11,12 +13,14 @@ package com.poly.java2.entities;
 public class DocumentCopy {
     private int id;
     private Document document;
-    private String status;
+    private DocumentCopyStatus status;
 
     public DocumentCopy() {
     }
 
-    public DocumentCopy(int id, Document document, String status) {
+    public DocumentCopy(int id, 
+            Document document, 
+            DocumentCopyStatus status) {
         this.id = id;
         this.document = document;
         this.status = status;
@@ -38,15 +42,13 @@ public class DocumentCopy {
         this.document = document;
     }
 
-    public String getStatus() {
+    public DocumentCopyStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(DocumentCopyStatus status) {
         this.status = status;
     }
-    
-    
 }
 
 // Khi khai báo entity mà gặp khoá ngoại
