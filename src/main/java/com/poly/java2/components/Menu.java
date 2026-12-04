@@ -9,6 +9,7 @@ import com.poly.java2.entities.DocumentCopy;
 import com.poly.java2.enums.DocumentCopyStatus;
 import com.poly.java2.services.DocumentCopyService;
 import com.poly.java2.services.DocumentServices;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -172,9 +173,37 @@ public class Menu {
                 case 7:
                     System.out.println("Chức năng xóa bản sao");
                     break;
-                case 8:
+                case 8:{
                     System.out.println("Chức năng xem bản sao theo tài liệu");
+                    System.out.print("Nhập id của tài liệu cần xem bản sao: ");
+                    int id = this.enterId();
+                    
+//                    Kiểm tra tài liệu có tồn tại không db hay không?
+                    Document document = DocumentServices.findById(id);
+                    if(document == null){
+                        System.out.println("Không tìm thấy tài liệu");
+                        break;
+                    }
+                    
+//                    Lấy danh sách tài liệu copy theo tài liệu gốc
+//                    Nếu có tài liệu copy thì hiển thị thông tin
+//                    Nếu không có thì thông báo không có bản copy nào
+                    List<DocumentCopy> documentCopies = DocumentCopyService
+                            .getByDocumentId(id);
+                    
+                    if(documentCopies.size() == 0){
+                        System.out.println("Không có bản copy nào từ tài liệu gốc");
+                        break;
+                    }
+                    
+                    System.out.println("Danh sách bản copy của tài liệu: ");
+                    for(DocumentCopy documentCopy : documentCopies){
+                        this.showDocumentCopy(documentCopy);
+                        System.out.println("================================");
+                    }
+                    
                     break;
+                }
                 case 9:
                     System.out.println("Chức năng tìm kiếm tài liệu");
                     break;
@@ -308,5 +337,11 @@ public class Menu {
             
             System.out.println("ID phải là số nguyên dương. Nhập lại!");
         }
+    }
+    
+    private void showDocumentCopy(DocumentCopy documentCopy){
+        System.out.printf("ID của bản copy: %d\n", documentCopy.getId());
+        System.out.printf("Trạng thái của bản copy: %s\n", 
+                documentCopy.getStatus().getDesc());
     }
 }

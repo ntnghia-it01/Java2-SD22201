@@ -6,9 +6,12 @@ package com.poly.java2.services;
 
 import com.poly.java2.config.DatabaseConnection;
 import com.poly.java2.entities.DocumentCopy;
+import com.poly.java2.enums.DocumentCopyStatus;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -77,6 +80,41 @@ public class DocumentCopyService {
             e.printStackTrace();
         }
         return false;
+    }
+    
+    public static List<DocumentCopy> getByDocumentId(int documentId){
+        List<DocumentCopy> documentCopies = new ArrayList<DocumentCopy>();
+        try{
+            Connection conn = DatabaseConnection.getConnection();
+            
+            String sql = "SELECT * FROM document_copies "
+                    + "WHERE document_id=?";
+            
+            PreparedStatement statement = conn.prepareStatement(sql);
+            statement.setInt(1, documentId);
+            
+            ResultSet resultSet = statement.executeQuery();
+            
+            while(resultSet.next()){
+                int id = resultSet.getInt("id");
+                String status = resultSet.getString("status");
+                
+                DocumentCopy documentCopy = new DocumentCopy();
+                documentCopy.setId(id);
+                documentCopy.setStatus(DocumentCopyStatus
+                        .getDocumentCopyStatus(status));
+                
+                documentCopy
+                        .setDocument(DocumentServices
+                                .findById(documentId));
+                
+                documentCopies.add(documentCopy);
+            }
+            
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+        return documentCopies;
     }
 }
 
