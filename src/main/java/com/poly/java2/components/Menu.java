@@ -167,9 +167,55 @@ public class Menu {
                     }
                     break;
                 }
-                case 6:
+                case 6:{
                     System.out.println("Chức năng sửa trạng thái bản sao");
+                    System.out.println("Nhập id bản sau cần xoá");
+                    int id = this.enterId();
+                    DocumentCopy documentCopy = DocumentCopyService
+                            .findById(id);
+                    if(documentCopy == null){
+                        System.out.println("Không tìm thấy bản sao");
+                    }
+                    System.out.println("Thông tin của bản sao vừa tìm thấy");
+//                    Hiển thị thông tin ra để người dùng biết sẽ sửa gì
+                    this.showDocumentCopy(documentCopy);
+                    System.out.println("Nhập các lựa chọn sau tương ứng với từng trạng thái: ");
+                    System.out.printf("1. %s\n", DocumentCopyStatus.GOOD.getDesc());
+                    System.out.printf("2. %s\n", DocumentCopyStatus.LOST.getDesc());
+                    System.out.printf("3. %s\n", DocumentCopyStatus.DAMEGED.getDesc());
+//                    In ra hướng dẫn người dùng các trạng thái mà bản sau sẽ có
+//                    Yêu cầu chọn 1 trong các số tương ứng với trạng thái để cập nhật
+
+                    int choose = scanner.nextInt();
+                    scanner.nextLine(); // Dùng để loại bỏ dấu enter khi nhập số 
+                    DocumentCopyStatus status = null;
+                    switch(choose){
+                        case 1:
+                            status = DocumentCopyStatus.GOOD;
+                            break;
+                        case 2:
+                            status = DocumentCopyStatus.LOST;
+                            break;
+                        case 3:
+                            status = DocumentCopyStatus.DAMEGED;
+                            break;
+                        default:
+                            System.out.println("Chọn sai trạng thái");
+                            break;
+                    }
+                    
+                    if(status != null){
+                        boolean update = DocumentCopyService
+                                .updateStatus(id, status);
+                        if(update){
+                            System.out.println("Cập nhật thành công");
+                        }else{
+                            System.out.println("Cập nhật thất bại");
+                        }
+                    }
+                    
                     break;
+                }
                 case 7:
                     System.out.println("Chức năng xóa bản sao");
                     break;

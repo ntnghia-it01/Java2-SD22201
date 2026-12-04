@@ -116,6 +116,87 @@ public class DocumentCopyService {
         }
         return documentCopies;
     }
+    
+    public static boolean updateStatus(int id, DocumentCopyStatus status){
+        try{
+            Connection conn = DatabaseConnection.getConnection();
+            
+//            Cập nhật trạng thái của bản sau
+            String sql = "UPDATE document_copies SET status=? WHERE id=?";
+            
+            PreparedStatement statement = conn.prepareStatement(sql);
+            statement.setString(1, status.getValue());
+            statement.setInt(2, id);
+            
+            int rowUpdate = statement.executeUpdate();
+            
+//            Nếu rowUpdate > 0 => Cập nhật được số lượng hàng tưng ứng với số trả về 
+//            Nếu rowUpdate == 0 => Không cập nhật được hàng nào
+            return rowUpdate > 0;
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+        
+        return false;
+    }
+    
+    public static boolean deleteDocumentCopy(int id){
+        try{
+            Connection conn = DatabaseConnection.getConnection();
+            
+//            Cập nhật trạng thái của bản sau
+            String sql = "DELETE FROM document_copies WHERE id=?";
+            
+            PreparedStatement statement = conn.prepareStatement(sql);
+            statement.setInt(1, id);
+            
+            int rowUpdate = statement.executeUpdate();
+            
+//            Nếu rowUpdate > 0 => Cập nhật được số lượng hàng tưng ứng với số trả về 
+//            Nếu rowUpdate == 0 => Không cập nhật được hàng nào
+            return rowUpdate > 0;
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+        
+        return false;
+    }
+    
+//    Cần thêm một phương thức lấy thông tin bản copy từ id
+//    Dùng để kiểm tra bản copy cần thay đổi có tồn tại trong DB hay không?
+    
+    public static DocumentCopy findById(int id){
+        try{
+            Connection conn = DatabaseConnection.getConnection();
+            
+            String sql = "SELECT * FROM document_copies WHERE id=?";
+            
+            PreparedStatement statement = conn.prepareStatement(sql);
+            statement.setInt(1, id);
+            
+//            Do đang where theo id nên chắc chắn chỉ có 1 hoặc không có dòng nào ở sql
+            ResultSet resultSet = statement.executeQuery();
+            if(resultSet.next()){
+                String status = resultSet.getString("status");
+                int documentId = resultSet.getInt("document_id");
+                
+                DocumentCopy documentCopy = new DocumentCopy();
+                documentCopy.setId(id);
+                documentCopy.setStatus(DocumentCopyStatus
+                        .getDocumentCopyStatus(status));
+                
+                documentCopy
+                        .setDocument(DocumentServices
+                                .findById(documentId));
+                
+                return documentCopy;
+            }
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+        
+        return null;
+    }
 }
 
 
